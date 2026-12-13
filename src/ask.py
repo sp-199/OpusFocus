@@ -5,7 +5,7 @@
 
 Both paths answer only from a meeting the user attended (meeting_for), and every answer line starts with
 the [hh:mm:ss] timestamp it comes from, because the app turns those into links into the recording.
-Returns {"status": "answered" | "refused" | "limited", "text": ..., "cited": [timestamps], "sources": transcript text}.
+Returns {"status": "answered" | "refused", "text": ..., "cited": [timestamps], "sources": transcript text}.
 Every question is logged to logs/answers.jsonl under a hash of the user (see src/privacy.py).
 
     OPUSFOCUS_USER=u-nino python -m src.ask mtg-001 "When is the demo?" [--live]
@@ -19,7 +19,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .guard import RULE, allow, check_secrets, fence
+from .guard import RULE, check_secrets, fence
 from .meetings import Meeting, NotYourMeeting, meeting_for
 from .privacy import prune
 from .tooling import user_key
@@ -77,8 +77,6 @@ def answer_live(question: str, meeting: Meeting) -> tuple[str, str]:
 
 
 def ask(question: str, meeting_id: str, user: str, live: bool = False) -> dict:
-    if not allow(user):                                   # the guard first: 20 questions a minute per user
-        return _done(user, meeting_id, question, "limited", "Slow down: too many questions in a minute.", "")
     try:
         meeting = meeting_for(meeting_id, user)
     except NotYourMeeting:
