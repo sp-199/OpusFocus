@@ -41,7 +41,7 @@ SYSTEM = ("You answer questions about one meeting for OpusFocus, a meeting note 
 
 
 def _line(ts: str, speaker: str, text: str) -> str:
-    return f"[{ts}] {speaker}: {text}"
+    return f"{speaker}: {text}"
 
 
 def _words(text: str) -> set[str]:
