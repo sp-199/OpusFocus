@@ -13,3 +13,5 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: pytest -q tests
+      - name: golden set gate
+        run: python -m evals.run_golden
