@@ -14,6 +14,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from .privacy import prune
 from .tooling import Tool, ToolFailure, user_key
 
 TOOL_LOG = Path(os.environ.get("OPUSFOCUS_TOOL_LOG", "logs/tools.jsonl"))
@@ -48,4 +49,5 @@ def _log(call: dict, user: str | None, t0: float, result: dict | None = None, er
     TOOL_LOG.parent.mkdir(parents=True, exist_ok=True)
     with TOOL_LOG.open("a", encoding="utf-8") as f:
         f.write(json.dumps(line) + "\n")
+    prune(TOOL_LOG)                                        # lines older than RETENTION_DAYS go (src/privacy.py)
     return {**line, "result": result}
