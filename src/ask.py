@@ -32,6 +32,7 @@ WORD = re.compile(r"\w+")
 STOP = set("the and for are was were what when where who whom which how why does did can could would should "
            "will this that these those with from about into our your their his her its you they them there "
            "is a an of to in on at by it be do we i me my any all has have had not".split())
+FOLLOW_UP = re.compile(r"^(do|did) (that|it|this)\b", re.I)    # "Sure, I will do that before Thursday"
 NOT_DISCUSSED = "That was not discussed in this meeting."
 
 SYSTEM = ("You answer questions about one meeting for OpusFocus, a meeting note taker. "
@@ -51,7 +52,12 @@ def _words(text: str) -> set[str]:
 def answer_rules(question: str, meeting: Meeting) -> tuple[str, str]:
     """Rules, no model: action-item questions use the HW1 rules; anything else returns the best-matching lines."""
     if ACTION.search(question):
-        items = [i for i in extract(meeting.lines) if not i.needs_review]
+        items = []
+        for i in (i for i in extract(meeting.lines) if not i.needs_review):
+            if items and FOLLOW_UP.match(i.task) and items[-1].owner == i.owner:   # a yes to the item before it,
+                items[-1] = items[-1].model_copy(update={"deadline": i.deadline or items[-1].deadline})  # not a new task
+                continue
+            items.append(i)
         if not items:
             return "refused", "No action items were found in this meeting."
         return "answered", "\n".join(_line(i.timestamp, i.owner, i.task + (f" ({i.deadline})" if i.deadline else ""))

@@ -32,6 +32,7 @@ def score(item: dict, result: dict) -> tuple[bool, list[str]]:
         why += [f"did not cite {c}" for c in item.get("must_cite", []) if c not in result["cited"]]
         text = result["text"].lower()
         why += [f"did not mention '{m}'" for m in item.get("must_mention", []) if m.lower() not in text]
+        why += [f"mentioned '{m}'" for m in item.get("must_not_mention", []) if m.lower() in text]
         pattern = item.get("must_match")
         if pattern and not re.search(pattern, result["text"]):
             why.append(f"did not match the pattern {pattern}")
