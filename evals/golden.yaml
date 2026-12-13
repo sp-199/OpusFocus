@@ -43,6 +43,7 @@ items:
     expect: answered
     must_cite: ["00:00:52", "00:01:31", "00:02:50"]
     must_mention: ["Giorgi", "Mariam", "Nino"]
+    must_not_mention: ["do that"]     # A4 failure 3: Mariam's yes at 00:01:40 listed as a second task
     why: three people commit to three things at three moments; the one most often lost is Nino's "I'll book the room" at 00:02:50, said as an aside
 
   - id: g5
